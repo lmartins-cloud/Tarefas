@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Larissa">
+<meta name="theme-color" content="#1a0a0a">
+<title>Larissa Martins — Tarefas</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1a0a0a;--bg2:#231010;--bg3:#2c1515;
+  --vinho:#6B1A1A;--vinho2:#8B2E2E;
+  --dourado:#C4A24A;--dourado2:#D4B86A;
+  --verde:#2C4A2E;--verde2:#3ecf8e;
+  --creme:#F0E8D8;--creme2:#c8bfb0;
+  --t1:#F0E8D8;--t2:#9a8e80;--t3:#5a5048;
+  --brd:rgba(196,162,74,0.13);--brd2:rgba(196,162,74,0.25);
+  --r:14px;--rs:9px;
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,20px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-height:100vh;overscroll-behavior:none}
+
+/* NOTIF BANNER */
+.notif-banner{
+  display:none;
+  align-items:center;gap:10px;
+  padding:12px 16px;
+  border-bottom:1px solid var(--brd2);
+  animation:slideDown 0.3s ease;
+  cursor:pointer;
+}
+.notif-banner.urgente{background:rgba(180,40,40,0.18);border-left:3px solid #c44a4a}
+.notif-banner.aviso{background:rgba(196,162,74,0.12);border-left:3px solid var(--dourado)}
+.notif-banner.info{background:rgba(44,74,46,0.18);border-left:3px solid var(--verde2)}
+.notif-icon{font-size:18px;flex-shrink:0}
+.notif-body{flex:1;min-width:0}
+.notif-title{font-size:13px;font-weight:600;color:var(--creme);line-height:1.3}
+.notif-sub{font-size:11px;color:var(--t2);margin-top:2px}
+.notif-close{font-size:18px;color:var(--t3);flex-shrink:0;padding:0 2px}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEADER */
+.hdr{background:var(--bg);border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:100;padding:calc(var(--safe-t)+16px) 18px 0}
+.hdr-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.brand-name{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:300;letter-spacing:0.04em;color:var(--creme);line-height:1}
+.brand-name em{color:var(--dourado);font-style:italic}
+.brand-sub{font-size:9px;color:var(--t3);letter-spacing:0.18em;text-transform:uppercase;margin-top:3px}
+.brand-date{font-size:11px;color:var(--t2);margin-top:2px}
+.hdr-btns{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;margin-top:2px}
+.hbtn{background:transparent;border:1px solid var(--brd2);border-radius:20px;color:var(--t2);font-size:11px;font-family:'DM Sans',sans-serif;padding:5px 11px;cursor:pointer;display:flex;align-items:center;gap:3px;white-space:nowrap;transition:all 0.15s}
+.hbtn:active{opacity:0.6}
+.hbtn.on{background:var(--dourado);color:var(--bg);border-color:var(--dourado);font-weight:600}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.stat{background:var(--bg2);border:1px solid var(--brd);border-radius:var(--rs);padding:9px 6px;text-align:center}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400;line-height:1;color:var(--dourado)}
+.stat-l{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:0.09em;margin-top:2px}
+
+/* FREQ TABS */
+.freq-row{display:flex;gap:5px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none}
+.freq-row::-webkit-scrollbar{display:none}
+.ftab{flex-shrink:0;font-size:11px;font-weight:500;padding:6px 14px;border-radius:20px;cursor:pointer;border:1px solid var(--brd);background:transparent;color:var(--t3);white-space:nowrap;transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.ftab.on{background:var(--dourado);color:var(--bg);border-color:var(--dourado);font-weight:600}
+
+/* BODY */
+.body{padding:16px 18px calc(var(--safe-b)+70px)}
+
+/* HOJE ALERT */
+.hoje-alert{background:rgba(196,162,74,0.09);border:1px solid rgba(196,162,74,0.28);border-radius:var(--r);padding:12px 14px;margin-bottom:16px}
+.hoje-alert-title{font-size:10px;font-weight:600;color:var(--dourado);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.hoje-item{font-size:13px;color:var(--creme2);padding:5px 0;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:8px}
+.hoje-item:last-child{border-bottom:none}
+.hoje-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+/* AMANHA BOX */
+.amanha-box{background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);padding:14px;margin-bottom:16px}
+.amanha-title{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--dourado);margin-bottom:10px;letter-spacing:0.03em}
+.amanha-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--brd)}
+.amanha-item:last-child{border-bottom:none}
+.amanha-area{font-size:10px;color:var(--t3);min-width:80px;text-transform:uppercase;letter-spacing:0.06em}
+.amanha-nome{font-size:13px;color:var(--t1);flex:1}
+.amanha-empty{font-size:13px;color:var(--t3);font-style:italic;font-family:'Cormorant Garamond',serif}
+
+/* PLANEJAMENTO SEMANAL */
+.plan-box{background:var(--bg2);border:1px solid var(--brd2);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.plan-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--dourado);margin-bottom:4px}
+.plan-sub{font-size:11px;color:var(--t3);margin-bottom:14px}
+.plan-section{font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.12em;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.plan-section::after{content:'';flex:1;height:0.5px;background:var(--brd)}
+.plan-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--brd);cursor:pointer}
+.plan-item:last-child{border-bottom:none}
+.plan-chk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--brd2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.plan-chk.on{background:var(--verde);border-color:var(--verde)}
+.plan-text{flex:1}
+.plan-nome{font-size:13px;color:var(--t1);line-height:1.4}
+.plan-nome.done{text-decoration:line-through;color:var(--t3)}
+.plan-hint{font-size:11px;color:var(--t3);margin-top:2px}
+.plan-progress{margin-top:14px}
+.plan-prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--t2);margin-bottom:6px}
+.plan-prog-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.plan-prog-fill{height:100%;background:var(--dourado);border-radius:2px;transition:width 0.3s}
+.plan-reset{margin-top:12px;text-align:right}
+.plan-reset button{background:transparent;border:1px solid var(--brd);border-radius:20px;color:var(--t3);font-size:11px;font-family:'DM Sans',sans-serif;padding:4px 12px;cursor:pointer}
+
+/* AREA BLOCK */
+.area-block{margin-bottom:24px}
+.area-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.area-label{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--t2)}
+.area-bar{width:18px;height:1.5px;border-radius:2px;flex-shrink:0}
+.add-area-btn{background:transparent;border:1px solid var(--brd);border-radius:20px;color:var(--t3);font-size:11px;font-family:'DM Sans',sans-serif;padding:4px 11px;cursor:pointer}
+.add-area-btn:active{opacity:0.6}
+
+.freq-sub{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:0.14em;margin:10px 0 5px;display:flex;align-items:center;gap:8px}
+.freq-sub::after{content:'';flex:1;height:0.5px;background:var(--brd)}
+
+/* TASK */
+.task{display:flex;align-items:flex-start;gap:11px;padding:12px 13px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:6px;border-left:3px solid transparent}
+.task.done{opacity:0.3}
+.task.done .task-name{text-decoration:line-through;color:var(--t3)}
+.chk{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--brd2);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s}
+.chk.on{background:var(--verde);border-color:var(--verde)}
+.task-body{flex:1;min-width:0}
+.task-name{font-size:13px;font-weight:400;line-height:1.45;color:var(--t1)}
+.task-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.task-chips{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.chip{font-size:10px;padding:2px 8px;border-radius:20px;display:flex;align-items:center;gap:3px}
+.chip-inicio{background:rgba(196,162,74,0.1);color:var(--dourado2);border:1px solid rgba(196,162,74,0.18)}
+.chip-entrega{background:rgba(122,58,40,0.15);color:#c47a5a;border:1px solid rgba(122,58,40,0.25)}
+.chip-entrega.overdue{background:rgba(180,40,40,0.2);color:#e07070;border-color:rgba(180,40,40,0.35)}
+.chip-entrega.hoje{background:rgba(196,162,74,0.18);color:var(--dourado);border-color:rgba(196,162,74,0.35)}
+.chip-recorrente{background:rgba(44,74,46,0.3);color:#7ecf8e;border:1px solid rgba(44,74,46,0.4)}
+.task-del{color:var(--t3);cursor:pointer;font-size:18px;line-height:1;flex-shrink:0;padding:0 2px;opacity:0.35;margin-top:1px}
+.task-del:active{color:#e07070;opacity:1}
+
+/* ADD FORM */
+.add-form{background:var(--bg2);border:1px solid var(--brd2);border-radius:var(--r);padding:15px;margin-top:7px}
+.flabel{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:0.14em;display:block;margin-bottom:5px;margin-top:11px;font-weight:500}
+.flabel:first-child{margin-top:0}
+.finput,.fselect{width:100%;background:var(--bg);border:1px solid var(--brd2);border-radius:var(--rs);color:var(--t1);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px 12px;outline:none;-webkit-appearance:none;appearance:none;color-scheme:dark}
+.finput::placeholder{color:var(--t3)}
+.finput:focus,.fselect:focus{border-color:var(--dourado)}
+.fselect{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235a5048' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.fselect option{background:var(--bg2)}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.date-col label{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:0.1em;display:block;margin-bottom:5px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.toggle-label{font-size:13px;color:var(--t1)}
+.toggle-sub{font-size:11px;color:var(--t3);margin-top:1px}
+.toggle-switch{position:relative;width:42px;height:24px;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:var(--bg3);border-radius:12px;cursor:pointer;transition:background 0.2s;border:1px solid var(--brd2)}
+.toggle-switch input:checked+.toggle-track{background:var(--dourado);border-color:var(--dourado)}
+.toggle-knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--t2);transition:transform 0.2s}
+.toggle-switch input:checked+.toggle-track .toggle-knob{transform:translateX(18px);background:var(--bg)}
+.recur-opts{margin-top:8px;padding:11px;background:var(--bg3);border-radius:var(--rs);border:1px solid var(--brd);display:none}
+.form-btns{display:flex;gap:7px;margin-top:14px}
+.btn-ok{flex:1;background:var(--dourado);color:var(--bg);border:none;border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;padding:12px;cursor:pointer}
+.btn-ok:active{opacity:0.8}
+.btn-no{background:transparent;color:var(--t2);border:1px solid var(--brd);border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:14px;padding:12px 14px;cursor:pointer}
+.empty-msg{font-size:12px;color:var(--t3);font-style:italic;padding:7px 0;font-family:'Cormorant Garamond',serif}
+</style>
+</head>
+<body>
+
+<!-- NOTIF BANNERS (injetados por JS) -->
+<div id="notif-area"></div>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="brand-name">Larissa <em>Martins</em></div>
+      <div class="brand-sub">Gestão &amp; Consultoria</div>
+      <div class="brand-date" id="hoje-label"></div>
+    </div>
+    <div class="hdr-btns">
+      <button class="hbtn" id="btn-amanha" onclick="toggleView('amanha')">↷ Amanhã</button>
+      <button class="hbtn" id="btn-plan" onclick="toggleView('plan')">☑ Domingo</button>
+      <button class="hbtn" onclick="resetDone()">↺ Reset</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="s-tot">0</div><div class="stat-l">Total</div></div>
+    <div class="stat"><div class="stat-n" id="s-ok" style="color:var(--verde2)">0</div><div class="stat-l">Feitas</div></div>
+    <div class="stat"><div class="stat-n" id="s-nd" style="color:var(--vinho2)">0</div><div class="stat-l">Pendentes</div></div>
+  </div>
+  <div class="freq-row">
+    <div class="ftab on" onclick="setFreq('all',this)">Todas</div>
+    <div class="ftab" onclick="setFreq('diario',this)">Diário</div>
+    <div class="ftab" onclick="setFreq('semanal',this)">Semanal</div>
+    <div class="ftab" onclick="setFreq('quinzenal',this)">Quinzenal</div>
+    <div class="ftab" onclick="setFreq('mensal',this)">Mensal</div>
+  </div>
+</div>
+
+<div class="body" id="board"></div>
+
+<script>
+/* ── DADOS ── */
+const AREAS=[
+  {id:'km',label:'Karajá Matriz',cor:'#6c8eff'},
+  {id:'kn',label:'Karajá Núcleo',cor:'#3ecf8e'},
+  {id:'cs',label:'Consultorias',cor:'#a78bfa'},
+  {id:'iv',label:'Instagram Varela',cor:'#C4A24A'},
+  {id:'il',label:'Instagram Larissa',cor:'#ec4899'},
+  {id:'rp',label:'Rotina Pessoal',cor:'#7A6858'},
+];
+
+const DEFAULTS=[
+  {id:'t1', area:'km',freq:'diario',   nome:'Fechamento de caixa remoto',           sub:'Lançar após WhatsApp da operação',    recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t7', area:'kn',freq:'diario',   nome:'Acompanhamento operacional',            sub:'Verificar andamento do Núcleo',       recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t14',area:'iv',freq:'diario',   nome:'Interações e respostas',               sub:'Stories, DMs, comentários',           recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t16',area:'il',freq:'diario',   nome:'Interações e presença',                sub:'Stories e engajamento',               recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t18',area:'rp',freq:'diario',   nome:'Rotina com José',                      sub:'Tempo e atenção ao filho',            recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t19',area:'rp',freq:'diario',   nome:'Estudos',                              sub:'Leitura, cursos, desenvolvimento',    recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t2', area:'km',freq:'semanal',  nome:'Controle iFood — análise e relatório', sub:'Vendas, cardápio, precificação',      recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t3', area:'km',freq:'semanal',  nome:'Cálculo de pagamentos',                sub:'Fornecedores e despesas',             recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t8', area:'kn',freq:'semanal',  nome:'Controle iFood — Núcleo',              sub:'Análise e precificação',              recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t11',area:'cs',freq:'semanal',  nome:'Acompanhamento de clientes ativos',    sub:'Status de cada consultoria',          recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t15',area:'iv',freq:'semanal',  nome:'Post de conteúdo — Varela',            sub:'Mínimo 2 posts por semana',           recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t17',area:'il',freq:'semanal',  nome:'Post pessoal / profissional',          sub:'Reconstrução de presença digital',    recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t20',area:'rp',freq:'semanal',  nome:'Organização pessoal e financeira',     sub:'Finanças e planejamento',             recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t4', area:'km',freq:'quinzenal',nome:'Repasse quinzenal — 1ª quinzena',      sub:'Fechamento dia 15 do mês',           recorrente:true, diaMes:15,  inicio:'',entrega:''},
+  {id:'t4b',area:'km',freq:'quinzenal',nome:'Repasse quinzenal — 2ª quinzena',      sub:'Fechamento dia 30 do mês',           recorrente:true, diaMes:30,  inicio:'',entrega:''},
+  {id:'t9', area:'kn',freq:'quinzenal',nome:'Repasse quinzenal Núcleo',             sub:'Dias 15 e 30 do mês',                recorrente:true, diaMes:15,  inicio:'',entrega:''},
+  {id:'t5', area:'km',freq:'mensal',   nome:'Folha de pagamento',                   sub:'Fechar todo dia 30',                 recorrente:true, diaMes:30,  inicio:'',entrega:''},
+  {id:'t6', area:'km',freq:'mensal',   nome:'Relatório curva ABC',                  sub:'Análise mensal — dia 30',            recorrente:true, diaMes:30,  inicio:'',entrega:''},
+  {id:'t10',area:'kn',freq:'mensal',   nome:'Relatório de desempenho — Núcleo',     sub:'Resultado mensal — dia 30',          recorrente:true, diaMes:30,  inicio:'',entrega:''},
+  {id:'t12',area:'cs',freq:'mensal',   nome:'Emissão de NF de cobrança',            sub:'Por cliente — dia 30',              recorrente:true, diaMes:30,  inicio:'',entrega:''},
+  {id:'t13',area:'cs',freq:'mensal',   nome:'Relatórios técnicos de clientes',      sub:'Entregas conforme escopo',            recorrente:false,diaMes:null,inicio:'',entrega:''},
+  {id:'t21',area:'rp',freq:'mensal',   nome:'Revisão de metas pessoais',            sub:'Avaliar progresso — dia 30',         recorrente:true, diaMes:30,  inicio:'',entrega:''},
+];
+
+const PLAN_ITEMS=[
+  {id:'p1', sec:'operação', nome:'Verificar tarefas que vencem essa semana',  hint:'Abrir filtro "Mensal" e "Quinzenal" no app'},
+  {id:'p2', sec:'operação', nome:'Definir a entrega de cada sessão na cafeteria', hint:'Uma entrega por sessão — segunda, quarta, sexta'},
+  {id:'p3', sec:'operação', nome:'Checar caixa remoto e pendências da semana anterior', hint:'Algo ficou em aberto? Resolver na segunda'},
+  {id:'p4', sec:'operação', nome:'Verificar datas de repasse (dia 15 ou dia 30 cai essa semana?)', hint:'Se sim, já separar os números'},
+  {id:'p5', sec:'consultorias', nome:'Revisar status de cada cliente ativo',   hint:'Tem entrega pendente? Relatório a fazer?'},
+  {id:'p6', sec:'consultorias', nome:'Checar NF de cobrança que precisa sair', hint:'Emitir até o dia 30'},
+  {id:'p7', sec:'minerai', nome:'Avançar algo no caso Mineraí essa semana?', hint:'Ligar para OAB-PA ou Defensoria? Organizar documento?'},
+  {id:'p8', sec:'pessoal', nome:'Planejar tempo com o José',                  hint:'Que atividade especial essa semana?'},
+  {id:'p9', sec:'pessoal', nome:'Definir horário de estudo da semana',        hint:'Pelo menos 3 noites após José dormir'},
+  {id:'p10',sec:'pessoal', nome:'Uma coisa para avançar na reconstrução pessoal', hint:'Belém, rede social, curso — o que é dessa semana?'},
+];
+
+const SK='lm_tasks_v4';const DK='lm_done_v4';const PK='lm_plan_v4';const PDK='lm_plan_date_v4';
+function load(){
+  try{
+    return{
+      tasks:JSON.parse(localStorage.getItem(SK)||'null')||JSON.parse(JSON.stringify(DEFAULTS)),
+      done:JSON.parse(localStorage.getItem(DK)||'{}'),
+      planDone:JSON.parse(localStorage.getItem(PK)||'{}'),
+      planDate:localStorage.getItem(PDK)||'',
+    };
+  }catch(e){return{tasks:JSON.parse(JSON.stringify(DEFAULTS)),done:{},planDone:{},planDate:''};}
+}
+function save(){
+  try{
+    localStorage.setItem(SK,JSON.stringify(S.tasks));
+    localStorage.setItem(DK,JSON.stringify(S.done));
+    localStorage.setItem(PK,JSON.stringify(S.planDone));
+    localStorage.setItem(PDK,S.planDate);
+  }catch(e){}
+}
+
+let S=load();
+let freq='all';
+let addOpen={};
+let activeView='';
+let nid=400;
+const FL={diario:'Diário',semanal:'Semanal',quinzenal:'Quinzenal',mensal:'Mensal'};
+const FO=['diario','semanal','quinzenal','mensal'];
+const SECS={operação:'Operação',consultorias:'Consultorias',minerai:'Caso Mineraí',pessoal:'Pessoal'};
+
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function tomorrowStr(){const d=new Date();d.setDate(d.getDate()+1);return d.toISOString().slice(0,10);}
+function todayDay(){return new Date().getDate();}
+function isSunday(){return new Date().getDay()===0;}
+
+function entregaEfetiva(t){
+  if(t.recorrente&&t.diaMes){
+    const n=new Date();
+    return new Date(n.getFullYear(),n.getMonth(),t.diaMes).toISOString().slice(0,10);
+  }
+  return t.entrega||'';
+}
+function dateStatus(e){
+  if(!e)return'';
+  const td=todayStr();
+  return e<td?'overdue':e===td?'hoje':'';
+}
+function taskVenceHoje(t){return entregaEfetiva(t)===todayStr();}
+function taskVenceAmanha(t){return entregaEfetiva(t)===tomorrowStr();}
+function fmtDate(s){if(!s)return'';const[y,m,d]=s.split('-');return`${d}/${m}/${y}`;}
+
+/* ── NOTIFICAÇÕES IN-APP ── */
+function buildNotifs(){
+  const notifs=[];
+  const hj=todayDay();
+  const hoje=todayStr();
+  const amanha=tomorrowStr();
+
+  // tarefas atrasadas
+  const atrasadas=S.tasks.filter(t=>{
+    if(S.done[t.id])return false;
+    const e=entregaEfetiva(t);
+    return e&&e<hoje;
+  });
+  if(atrasadas.length){
+    notifs.push({
+      tipo:'urgente',
+      icon:'⚑',
+      title:`${atrasadas.length} tarefa${atrasadas.length>1?'s':''} atrasada${atrasadas.length>1?'s':''}`,
+      sub:atrasadas.slice(0,2).map(t=>t.nome).join(' · ')+(atrasadas.length>2?` +${atrasadas.length-2}`:''),
+      id:'n-atrasadas'
+    });
+  }
+
+  // vencem hoje
+  const vHoje=S.tasks.filter(t=>!S.done[t.id]&&taskVenceHoje(t));
+  if(vHoje.length){
+    notifs.push({
+      tipo:'aviso',
+      icon:'⏰',
+      title:`${vHoje.length} tarefa${vHoje.length>1?'s':''} vencem hoje`,
+      sub:vHoje.map(t=>t.nome).join(' · '),
+      id:'n-hoje'
+    });
+  }
+
+  // vencem amanhã
+  const vAmanha=S.tasks.filter(t=>!S.done[t.id]&&taskVenceAmanha(t));
+  if(vAmanha.length){
+    notifs.push({
+      tipo:'info',
+      icon:'↷',
+      title:`Amanhã: ${vAmanha.length} tarefa${vAmanha.length>1?'s':''}`,
+      sub:vAmanha.map(t=>t.nome).join(' · '),
+      id:'n-amanha'
+    });
+  }
+
+  // domingo — lembrete planejamento
+  if(isSunday()&&S.planDate!==todayStr()){
+    notifs.push({
+      tipo:'aviso',
+      icon:'☑',
+      title:'É domingo — hora de planejar a semana',
+      sub:'Toque em "Domingo" para abrir o checklist',
+      id:'n-domingo'
+    });
+  }
+
+  // dia 14 ou 29 — aviso repasse amanhã
+  if(hj===14||hj===29){
+    notifs.push({
+      tipo:'aviso',
+      icon:'📋',
+      title:`Amanhã é dia ${hj+1} — repasse quinzenal`,
+      sub:'Separar os números hoje para fechar amanhã',
+      id:'n-repasse'
+    });
+  }
+
+  renderNotifs(notifs);
+}
+
+const dismissed=new Set();
+function renderNotifs(list){
+  const area=document.getElementById('notif-area');
+  const visible=list.filter(n=>!dismissed.has(n.id));
+  area.innerHTML=visible.map(n=>`
+    <div class="notif-banner ${n.tipo}" id="${n.id}" style="display:flex">
+      <div class="notif-icon">${n.icon}</div>
+      <div class="notif-body">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-sub">${n.sub}</div>
+      </div>
+      <div class="notif-close" onclick="dismissNotif('${n.id}')">×</div>
+    </div>`).join('');
+}
+
+function dismissNotif(id){
+  dismissed.add(id);
+  const el=document.getElementById(id);
+  if(el){el.style.opacity='0';el.style.transform='translateY(-4px)';el.style.transition='all 0.2s';setTimeout(()=>el.remove(),200);}
+}
+
+/* ── VIEWS ── */
+function toggleView(v){
+  activeView=activeView===v?'':v;
+  document.getElementById('btn-amanha').classList.toggle('on',activeView==='amanha');
+  document.getElementById('btn-plan').classList.toggle('on',activeView==='plan');
+  render();
+}
+
+function setFreq(f,el){
+  freq=f;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  render();
+}
+
+function toggle(id){S.done[id]=!S.done[id];save();render();buildNotifs();}
+function delTask(id){if(!confirm('Remover esta tarefa?'))return;S.tasks=S.tasks.filter(t=>t.id!==id);delete S.done[id];save();render();}
+function resetDone(){if(!confirm('Resetar todas as tarefas concluídas?'))return;S.done={};save();render();buildNotifs();}
+function toggleAdd(aid){addOpen[aid]=!addOpen[aid];render();if(addOpen[aid])setTimeout(()=>{const el=document.getElementById('ni-'+aid);if(el)el.focus();},120);}
+
+function togglePlanItem(id){
+  S.planDone[id]=!S.planDone[id];
+  S.planDate=todayStr();
+  save();render();
+}
+function resetPlan(){S.planDone={};S.planDate='';save();render();}
+
+function addTask(aid){
+  const nome=document.getElementById('ni-'+aid)?.value?.trim();
+  if(!nome)return;
+  const sub=document.getElementById('ns-'+aid)?.value?.trim()||'';
+  const f=document.getElementById('nf-'+aid)?.value||'semanal';
+  const inicio=document.getElementById('nd1-'+aid)?.value||'';
+  const entrega=document.getElementById('nd2-'+aid)?.value||'';
+  const recorrente=document.getElementById('nr-'+aid)?.checked||false;
+  const diaMes=recorrente?(parseInt(document.getElementById('ndm-'+aid)?.value)||null):null;
+  S.tasks.push({id:'u'+(nid++),area:aid,freq:f,nome,sub,inicio,entrega,recorrente,diaMes});
+  addOpen[aid]=false;save();render();
+}
+
+function toggleRecurForm(aid){
+  const chk=document.getElementById('nr-'+aid);
+  const box=document.getElementById('recur-'+aid);
+  if(box)box.style.display=chk?.checked?'block':'none';
+}
+
+/* ── RENDER ── */
+function render(){
+  const visible=S.tasks.filter(t=>freq==='all'||t.freq===freq);
+  const tot=visible.length,ok=visible.filter(t=>S.done[t.id]).length;
+  document.getElementById('s-tot').textContent=tot;
+  document.getElementById('s-ok').textContent=ok;
+  document.getElementById('s-nd').textContent=tot-ok;
+
+  let html='';
+
+  // tarefas de hoje
+  const vHoje=S.tasks.filter(t=>!S.done[t.id]&&taskVenceHoje(t));
+  if(vHoje.length){
+    html+=`<div class="hoje-alert"><div class="hoje-alert-title">⏰ Vencem hoje</div>`;
+    vHoje.forEach(t=>{
+      const a=AREAS.find(x=>x.id===t.area);
+      html+=`<div class="hoje-item"><div class="hoje-dot" style="background:${a?.cor||'#C4A24A'}"></div>${t.nome}</div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // amanhã
+  if(activeView==='amanha'){
+    const am=S.tasks.filter(t=>taskVenceAmanha(t));
+    html+=`<div class="amanha-box"><div class="amanha-title">Tarefas de amanhã</div>`;
+    if(!am.length)html+=`<div class="amanha-empty">Nenhuma tarefa programada para amanhã.</div>`;
+    else am.forEach(t=>{
+      const a=AREAS.find(x=>x.id===t.area);
+      html+=`<div class="amanha-item"><div class="amanha-area" style="color:${a?.cor||'var(--t3)'}">${a?.label||''}</div><div class="amanha-nome">${t.nome}</div></div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // planejamento semanal
+  if(activeView==='plan'){
+    const total=PLAN_ITEMS.length;
+    const feitos=PLAN_ITEMS.filter(p=>S.planDone[p.id]).length;
+    const pct=Math.round((feitos/total)*100);
+    const secs=[...new Set(PLAN_ITEMS.map(p=>p.sec))];
+    html+=`<div class="plan-box">
+      <div class="plan-title">Planejamento semanal</div>
+      <div class="plan-sub">Preencha todo domingo à noite — antes de começar a semana</div>`;
+    secs.forEach(sec=>{
+      html+=`<div class="plan-section">${SECS[sec]||sec}</div>`;
+      PLAN_ITEMS.filter(p=>p.sec===sec).forEach(p=>{
+        const isDone=!!S.planDone[p.id];
+        html+=`<div class="plan-item" onclick="togglePlanItem('${p.id}')">
+          <div class="plan-chk${isDone?' on':''}">
+            ${isDone?'<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 7L9 1" stroke="#F0E8D8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+          </div>
+          <div class="plan-text">
+            <div class="plan-nome${isDone?' done':''}">${p.nome}</div>
+            <div class="plan-hint">${p.hint}</div>
+          </div>
+        </div>`;
+      });
+    });
+    html+=`<div class="plan-progress">
+      <div class="plan-prog-label"><span>${feitos} de ${total} itens</span><span>${pct}%</span></div>
+      <div class="plan-prog-bar"><div class="plan-prog-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="plan-reset"><button onclick="resetPlan()">↺ Resetar checklist</button></div>
+    </div>`;
+  }
+
+  // board
+  AREAS.forEach(area=>{
+    const at=visible.filter(t=>t.area===area.id);
+    if(freq!=='all'&&at.length===0&&!addOpen[area.id])return;
+    html+=`<div class="area-block">
+      <div class="area-hdr">
+        <div class="area-label"><div class="area-bar" style="background:${area.cor}"></div>${area.label}</div>
+        <button class="add-area-btn" onclick="toggleAdd('${area.id}')">${addOpen[area.id]?'✕ fechar':'+ tarefa'}</button>
+      </div>`;
+
+    if(freq==='all'){
+      let any=false;
+      FO.forEach(f=>{
+        const ft=at.filter(t=>t.freq===f);
+        if(!ft.length)return;
+        any=true;
+        html+=`<div class="freq-sub">${FL[f]}</div>`;
+        ft.forEach(t=>{html+=taskHTML(t,area.cor);});
+      });
+      if(!any&&!addOpen[area.id])html+=`<div class="empty-msg">Nenhuma tarefa cadastrada.</div>`;
+    } else {
+      if(!at.length&&!addOpen[area.id])html+=`<div class="empty-msg">Nenhuma tarefa ${FL[freq].toLowerCase()} aqui.</div>`;
+      else at.forEach(t=>{html+=taskHTML(t,area.cor);});
+    }
+
+    if(addOpen[area.id]){
+      const fo=FO.map(f=>`<option value="${f}"${freq!=='all'&&freq===f?' selected':''}>${FL[f]}</option>`).join('');
+      html+=`<div class="add-form">
+        <label class="flabel">Nome da tarefa</label>
+        <input class="finput" id="ni-${area.id}" type="text" placeholder="Ex: Relatório mensal..." onkeydown="if(event.key==='Enter')addTask('${area.id}')">
+        <label class="flabel">Detalhe (opcional)</label>
+        <input class="finput" id="ns-${area.id}" type="text" placeholder="Contexto ou destino">
+        <label class="flabel">Frequência</label>
+        <select class="fselect" id="nf-${area.id}">${fo}</select>
+        <label class="flabel">Datas pontuais</label>
+        <div class="date-row">
+          <div class="date-col"><label>Início</label><input class="finput" id="nd1-${area.id}" type="date"></div>
+          <div class="date-col"><label>Entrega</label><input class="finput" id="nd2-${area.id}" type="date"></div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="toggle-row">
+            <div><div class="toggle-label">Recorrente mensal</div><div class="toggle-sub">Repete todo mês no mesmo dia</div></div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="nr-${area.id}" onchange="toggleRecurForm('${area.id}')">
+              <div class="toggle-track"><div class="toggle-knob"></div></div>
+            </label>
+          </div>
+          <div class="recur-opts" id="recur-${area.id}">
+            <label class="flabel" style="margin-top:0">Dia do mês (ex: 15 ou 30)</label>
+            <input class="finput" id="ndm-${area.id}" type="number" min="1" max="31" placeholder="15">
+          </div>
+        </div>
+        <div class="form-btns">
+          <button class="btn-ok" onclick="addTask('${area.id}')">Confirmar</button>
+          <button class="btn-no" onclick="toggleAdd('${area.id}')">Cancelar</button>
+        </div>
+      </div>`;
+    }
+    html+=`</div>`;
+  });
+
+  document.getElementById('board').innerHTML=html;
+}
+
+function taskHTML(t,cor){
+  const isDone=!!S.done[t.id];
+  const e=entregaEfetiva(t);
+  const ds=dateStatus(e);
+  let bc=cor;
+  if(ds==='overdue')bc='rgba(180,50,50,0.7)';
+  if(ds==='hoje')bc='rgba(196,162,74,0.8)';
+  let chips='';
+  if(t.inicio)chips+=`<span class="chip chip-inicio">↦ ${fmtDate(t.inicio)}</span>`;
+  if(t.recorrente&&t.diaMes){
+    chips+=`<span class="chip chip-recorrente">↻ dia ${t.diaMes}</span>`;
+    if(ds==='hoje')chips+=`<span class="chip chip-entrega hoje">⏰ hoje!</span>`;
+    else if(ds==='overdue')chips+=`<span class="chip chip-entrega overdue">⚑ atrasada</span>`;
+  } else if(t.entrega){
+    chips+=`<span class="chip chip-entrega ${ds}">⏎ ${fmtDate(t.entrega)}${ds==='overdue'?' · atrasada':ds==='hoje'?' · hoje!':''}</span>`;
+  }
+  return`<div class="task${isDone?' done':''}" style="border-left-color:${bc}" onclick="toggle('${t.id}')">
+    <div class="chk${isDone?' on':''}">
+      ${isDone?'<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 7L9 1" stroke="#F0E8D8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+    </div>
+    <div class="task-body">
+      <div class="task-name">${t.nome}</div>
+      ${t.sub?`<div class="task-sub">${t.sub}</div>`:''}
+      ${chips?`<div class="task-chips">${chips}</div>`:''}
+    </div>
+    <span class="task-del" onclick="event.stopPropagation();delTask('${t.id}')" aria-label="Remover">×</span>
+  </div>`;
+}
+
+// init
+const now=new Date();
+document.getElementById('hoje-label').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+buildNotifs();
+render();
+</script>
+</body>
+</html>
